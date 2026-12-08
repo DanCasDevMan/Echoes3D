@@ -11,13 +11,13 @@ A pitch-black 3D game played by echolocation. Every echo sends out a wave of sou
 - **Hide and seek:** hiders get 20 seconds to hide while the seeker counts in the dark, then the seeker has 2 minutes to tag everyone. Hiders standing perfectly still barely reflect an echo.
 - **The Blind One:** survivors restore three generators and escape while a blind creature hunts every sound.
 
-Every mode works solo against bots (Easy, Normal or Hard) or online with friends. When hosting, the **Bots** switch picks **Players only** (the default: no bots, and a random player is the seeker or creature unless the host picks one) or **Fill empty slots**.
+Every mode works solo against bots (Easy, Normal or Hard) or online with friends. Online with friends it's only people: no bots are added, and a random player is the seeker or creature unless the host picks one. If you host a room and nobody joins, bots fill in as they do solo.
 
 ## Playing with friends
 
 1. One player opens the game, picks **Host online** and shares the 5-letter room code.
 2. Friends pick **Join online**, type the code and press **Join**.
-3. The host chooses the mode, whether bots fill the empty slots (and how good they are) and who plays the seeker or creature, then presses **Start for everyone**.
+3. The host chooses the mode and who plays the seeker or creature, then presses **Start for everyone**.
 
 Online play is peer-to-peer: the host's browser runs the game and the bots, and friends connect directly to it through [PeerJS](https://peerjs.com)'s free public matchmaking server. No accounts or game servers are needed. If two players can't connect, it's usually a strict network (some office, school or mobile networks block direct connections). Try a home connection or a phone hotspot.
 

@@ -157,7 +157,6 @@ h1{font:700 clamp(30px,4.5vw,44px)/1.05 'Chakra Petch',sans-serif;margin:0;text-
     <p class="lobby" id="lobby" hidden></p>
     <div class="modes" id="modes"></div>
     <div class="opts">
-      <div class="opt" id="optBots" hidden>Bots <div class="seg" data-k="bots"><button data-v="off">Players only</button><button data-v="fill">Fill empty slots</button></div></div>
       <div class="opt" id="optDiff">Bot level <div class="seg" data-k="diff"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
       <div class="opt" id="optRole">You play <div class="seg" data-k="role" id="roleSeg"></div></div>
       <div class="opt" id="optCount"><span id="countL">Opponents</span> <div class="seg" data-k="count" id="countSeg"></div></div>
@@ -578,9 +577,9 @@ function maybePing(a,force){if(a.pingCd<=0&&(force||now>=a.nextPing)){if(doPing(
 function spawnPoint(avoid){let best=null,bs=-1;for(let i=0;i<40;i++){const [x,z]=randomFree();let m=99;for(const b of avoid)m=Math.min(m,Math.hypot(b.x-x,b.z-z));if(m>bs){bs=m;best=[x,z]}}return best}
 
 // ---------- modes ----------
-let mode=null,cfg={mode:'free',diff:'normal',role:'',count:0,bots:'off'},started=false,ended=false;
-// a hosted room can be players only: no bots fill the empty slots (solo play always has bots)
-const noBots=()=>NET.role==='host'&&cfg.bots==='off';
+let mode=null,cfg={mode:'free',diff:'normal',role:'',count:0},started=false,ended=false;
+// online with friends it's only people: bots fill in only when you play solo or host a room alone
+const noBots=()=>NET.role==='host'&&NET.peers.length>0;
 const feedEl=$('feed');
 function feed(t,col){const s=document.createElement('span');s.textContent=t;if(col)s.style.color=col;feedEl.prepend(s);while(feedEl.children.length>5)feedEl.lastChild.remove();setTimeout(()=>s.remove(),6000)}
 let msgT=0;function msg(t,col,dur){const m=$('msg');m.textContent=t;m.style.color=col||'';m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),(dur||2.4)*1000)}
@@ -765,7 +764,7 @@ function startGame(){
   if(SPECIAL!=='bot'&&!H.some(h=>h.peer===SPECIAL))SPECIAL='bot';
   if(SPECIAL==='bot'&&noBots()&&mode.roles)SPECIAL=pick(H).peer; // players only: a random player takes the seeker / creature role
   mode.init(H);afterSpawn();
-  if(NET.role==='host'){NET.inGame=new Set(NET.peers.map(p=>p.id));NET.bcast({k:'start',cfg:{mode:cfg.mode,diff:cfg.diff,bots:cfg.bots},roster:agents.map(rosterOf)})}
+  if(NET.role==='host'){NET.inGame=new Set(NET.peers.map(p=>p.id));NET.bcast({k:'start',cfg:{mode:cfg.mode,diff:cfg.diff,bots:noBots()?'off':'fill'},roster:agents.map(rosterOf)})}
 }
 function endRound(winFn,text){
   if(ended)return;
@@ -867,7 +866,7 @@ function joinRoom(code){
     c.on('close',()=>{if(NET.conn!==c)return;const was=started;started=false;leaveNet();showMenu(was?'Disconnected':'Choose a mode','The host closed the room.');setPlay('join')});});
   p.on('error',e=>netNote(e.type==='peer-unavailable'?'No room with that code. Check it with your friend.':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Can’t reach the matchmaking server.':'Connection problem: '+e.type));
 }
-function lobbyMsg(){return {k:'lobby',players:[NET.name,...NET.peers.map(p=>p.name)],cfg:{mode:cfg.mode,diff:cfg.diff,count:cfg.count,special:cfg.special,bots:cfg.bots},code:NET.code,inGame:started}}
+function lobbyMsg(){return {k:'lobby',players:[NET.name,...NET.peers.map(p=>p.name)],cfg:{mode:cfg.mode,diff:cfg.diff,count:cfg.count,special:cfg.special,bots:noBots()?'off':'fill'},code:NET.code,inGame:started}}
 function sendLobby(){if(NET.role==='host'){NET.bcast(lobbyMsg());renderMenu()}}
 function dropPeer(id){
   NET.conns.delete(id);const pi=NET.peers.findIndex(p=>p.id===id);if(pi<0)return;const name=NET.peers[pi].name;NET.peers.splice(pi,1);NET.inGame.delete(id);
@@ -932,11 +931,9 @@ function renderMenu(){
   if(m.roles&&!m.roles.some(r=>r[0]===cfg.role))cfg.role=m.roles[0][0];if(!m.roles)cfg.role='';
   if(m.counts&&!m.counts.includes(cfg.count))cfg.count=m.counts[Math.min(1,m.counts.length-1)];
   const cm=client?(NET.hostCfg||{}).mode:cfg.mode;
-  $('optBots').hidden=!host||cm==='free';
   $('optDiff').hidden=client||cm==='free'||noBots();$('optRole').hidden=!m.roles||host||client;$('optCount').hidden=!m.counts||client||noBots();
   if(m.roles&&!host)seg('role',m.roles);if(m.counts){seg('count',m.counts.map(c=>[c,c]));$('countL').textContent=m.countL}
   document.querySelectorAll('.seg[data-k=diff] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.diff));
-  document.querySelectorAll('.seg[data-k=bots] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.bots));
   // who plays the seeker / creature when hosting
   const sp=$('optSpecial');sp.hidden=!(host&&m.roles);
   if(host&&m.roles){$('specialL').textContent=m.roles[0][0]==='seeker'?'Seeker':'Creature';
@@ -945,7 +942,7 @@ function renderMenu(){
   $('rules').textContent=m.rules;
   // lobby panel
   let lob='';
-  if(host)lob=NET.peer&&NET.peer.open?`<b>Room code: <span class="code">${NET.code}</span></b> Share it with your friends. Players: ${[NET.name+' (you)',...NET.peers.map(p=>p.name)].map(esc).join(', ')}.${NET.peers.length?'':' Waiting for friends to join…'} ${cfg.mode==='free'?'':noBots()?'Players only: no bots join the round.':'Empty slots are filled with bots.'}`:'';
+  if(host)lob=NET.peer&&NET.peer.open?`<b>Room code: <span class="code">${NET.code}</span></b> Share it with your friends. Players: ${[NET.name+' (you)',...NET.peers.map(p=>p.name)].map(esc).join(', ')}.${NET.peers.length?'':' Waiting for friends to join…'} ${cfg.mode==='free'?'':noBots()?'Just you and your friends: no bots.':'Playing alone, so bots fill the empty slots. Once a friend joins, it’s only people.'}`:'';
   else if(client&&NET.conn&&NET.conn.open){const hc=NET.hostCfg;lob=`<b>Room ${NET.code}</b> Players: ${NET.players.map(esc).join(', ')||'…'}. ${hc?`The host picked <b>${esc(MODES[hc.mode].title)}</b>${hc.mode!=='free'?(hc.bots==='off'?', players only':` with ${esc(hc.diff)} bots`):''}.`:''} The host starts the round.`}
   $('lobby').innerHTML=lob;$('lobby').hidden=!lob;
   $('startBtn').hidden=client;$('startBtn').textContent=host?'Start for everyone':'Start';
@@ -960,7 +957,6 @@ $('joinBtn').addEventListener('click',()=>{goFull();initAudio();joinRoom($('code
 $('codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')joinRoom($('codeIn').value)});
 $('nameIn').addEventListener('keydown',e=>e.stopPropagation());
 $('startBtn').addEventListener('click',()=>{goFull();if(!modelLoaded||NET.role==='client')return;if(NET.role==='host'&&!(NET.peer&&NET.peer.open))return;
-  if(noBots()&&cfg.mode!=='free'&&!NET.peers.length){netNote('Players only needs at least one friend in the room. Wait for someone to join, or switch Bots to Fill empty slots.');return}
   netNote('');initAudio();startGame();lock();setTimeout(()=>{if(player&&started&&!player.frozen)doPing(player)},300)});
 $('resumeBtn').addEventListener('click',()=>{goFull();$('menu').hidden=true;lock()});
 $('menuBtn').addEventListener('click',()=>{showMenu(started&&!ended?'Paused':'Choose a mode','')});
