@@ -119,6 +119,7 @@ h1{font:700 clamp(30px,4.5vw,44px)/1.05 'Chakra Petch',sans-serif;margin:0;text-
 .note{color:var(--amber);font-size:14px}
 .lobby{margin:0;color:#b9c9d3;background:#0b1820;border:1px solid #1f3644;border-radius:10px;padding:10px 14px;font-size:15px}
 .lobby[hidden]{display:none}.lobby .code{color:var(--cyan);font-size:20px;letter-spacing:.14em}
+.lobby .invite{min-height:34px;padding:0 14px;font-size:14px;margin:0 8px;vertical-align:middle}
 .mode:disabled{cursor:default;opacity:.9}
 </style>
 <div class="wrap">
@@ -866,6 +867,14 @@ function joinRoom(code){
     c.on('close',()=>{if(NET.conn!==c)return;const was=started;started=false;leaveNet();showMenu(was?'Disconnected':'Choose a mode','The host closed the room.');setPlay('join')});});
   p.on('error',e=>netNote(e.type==='peer-unavailable'?'No room with that code. Check it with your friend.':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Can’t reach the matchmaking server.':'Connection problem: '+e.type));
 }
+// invite link: the page's own address plus ?room=CODE (a local ?peerhost= is kept so test links still work)
+function inviteUrl(){const u=new URL(location.href);u.hash='';const ph=u.searchParams.get('peerhost');u.search='';if(ph)u.searchParams.set('peerhost',ph);u.searchParams.set('room',NET.code);return u.toString()}
+async function copyInvite(btn){const url=inviteUrl();let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){
+    try{const t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}}
+  if(ok){btn.textContent='Link copied';btn.classList.add('alt');setTimeout(()=>{if(btn.isConnected){btn.textContent='Copy invite link';btn.classList.remove('alt')}},2000)}
+  else netNote('Couldn’t copy automatically. Share this link: '+url)}
+$('lobby').addEventListener('click',e=>{const b=e.target.closest('#inviteBtn');if(b)copyInvite(b)});
 function lobbyMsg(){return {k:'lobby',players:[NET.name,...NET.peers.map(p=>p.name)],cfg:{mode:cfg.mode,diff:cfg.diff,count:cfg.count,special:cfg.special,bots:noBots()?'off':'fill'},code:NET.code,inGame:started}}
 function sendLobby(){if(NET.role==='host'){NET.bcast(lobbyMsg());renderMenu()}}
 function dropPeer(id){
@@ -942,7 +951,7 @@ function renderMenu(){
   $('rules').textContent=m.rules;
   // lobby panel
   let lob='';
-  if(host)lob=NET.peer&&NET.peer.open?`<b>Room code: <span class="code">${NET.code}</span></b> Share it with your friends. Players: ${[NET.name+' (you)',...NET.peers.map(p=>p.name)].map(esc).join(', ')}.${NET.peers.length?'':' Waiting for friends to join…'} ${cfg.mode==='free'?'':noBots()?'Just you and your friends: no bots.':'Playing alone, so bots fill the empty slots. Once a friend joins, it’s only people.'}`:'';
+  if(host)lob=NET.peer&&NET.peer.open?`<b>Room code: <span class="code">${NET.code}</span></b><button class="btn invite" id="inviteBtn" type="button">Copy invite link</button>Friends who open the link join straight in. Players: ${[NET.name+' (you)',...NET.peers.map(p=>p.name)].map(esc).join(', ')}.${NET.peers.length?'':' Waiting for friends to join…'} ${cfg.mode==='free'?'':noBots()?'Just you and your friends: no bots.':'Playing alone, so bots fill the empty slots. Once a friend joins, it’s only people.'}`:'';
   else if(client&&NET.conn&&NET.conn.open){const hc=NET.hostCfg;lob=`<b>Room ${NET.code}</b> Players: ${NET.players.map(esc).join(', ')||'…'}. ${hc?`The host picked <b>${esc(MODES[hc.mode].title)}</b>${hc.mode!=='free'?(hc.bots==='off'?', players only':` with ${esc(hc.diff)} bots`):''}.`:''} The host starts the round.`}
   $('lobby').innerHTML=lob;$('lobby').hidden=!lob;
   $('startBtn').hidden=client;$('startBtn').textContent=host?'Start for everyone':'Start';
@@ -961,7 +970,8 @@ $('startBtn').addEventListener('click',()=>{goFull();if(!modelLoaded||NET.role==
 $('resumeBtn').addEventListener('click',()=>{goFull();$('menu').hidden=true;lock()});
 $('menuBtn').addEventListener('click',()=>{showMenu(started&&!ended?'Paused':'Choose a mode','')});
 let modelLoaded=false;
-function modelReady(){modelLoaded=true;$('loadNote').textContent=TPL?'':'Character model unavailable, using simple figures.';startGame();started=false;showMenu('Choose a mode','')}
+function modelReady(){modelLoaded=true;$('loadNote').textContent=TPL?'':'Character model unavailable, using simple figures.';startGame();started=false;showMenu('Choose a mode','');
+  const room=(qs.get('room')||'').trim();if(room){setPlay('join');$('codeIn').value=room.toUpperCase();joinRoom(room)}} // opened from an invite link: join that room
 
 // ---------- input ----------
 const GAME=['KeyW','KeyA','KeyS','KeyD','KeyC','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight'];

@@ -15,8 +15,8 @@ Every mode works solo against bots (Easy, Normal or Hard) or online with friends
 
 ## Playing with friends
 
-1. One player opens the game, picks **Host online** and shares the 5-letter room code.
-2. Friends pick **Join online**, type the code and press **Join**.
+1. One player opens the game, picks **Host online** and presses **Copy invite link** (or shares the 5-letter room code).
+2. Friends open the link and join straight in, or pick **Join online**, type the code and press **Join**.
 3. The host chooses the mode and who plays the seeker or creature, then presses **Start for everyone**.
 
 Online play is peer-to-peer: the host's browser runs the game and the bots, and friends connect directly to it through [PeerJS](https://peerjs.com)'s free public matchmaking server. No accounts or game servers are needed. If two players can't connect, it's usually a strict network (some office, school or mobile networks block direct connections). Try a home connection or a phone hotspot.
