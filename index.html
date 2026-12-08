@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Echoes 3D</title>
 <meta name="claude:search" content="A 3D echolocation game in total darkness with three modes against AI bots: a dark shooter, hide and seek, and The Blind One, where survivors restore generators while a blind creature hunts them by sound. Every ping sends a wave of sound that sweeps across surfaces and bodies, revealing the world and also giving away your position. Third-person and first-person views, easy, normal and hard bots.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +22,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>if(matchMedia("(pointer:coarse)").matches||("ontouchstart" in window&&navigator.maxTouchPoints>0))document.documentElement.classList.add("touch")</script>
 </head>
 <body>
 <style>
@@ -75,6 +79,37 @@ h1{font:700 clamp(30px,4.5vw,44px)/1.05 'Chakra Petch',sans-serif;margin:0;text-
 .btn:hover{background:#12333f}
 .btn:focus-visible,.mode:focus-visible,.seg button:focus-visible,.mbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .load{color:var(--amber);font-size:14px}
+/* phones and tablets: the game is the whole page */
+.touch body{overflow:hidden;overscroll-behavior:none}
+.touch .wrap>header,.touch .ctl{display:none}
+.touch .wrap{padding:0;max-width:none}
+.touch .stage{position:fixed;inset:0;width:auto;height:100vh;height:100dvh;max-height:none;min-height:0;aspect-ratio:auto;border:0;border-radius:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch .hud{left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));font-size:13px;gap:8px;padding:4px 8px}
+.touch .hud .kb{display:none}
+.touch .status{top:max(8px,env(safe-area-inset-top));font-size:14px;max-width:46%}
+.touch .board{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));font-size:12px;min-width:120px}
+.touch .feed{right:auto;left:max(10px,env(safe-area-inset-left));bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 40px);text-align:left;font-size:12px}
+.touch .prompt{bottom:calc(env(safe-area-inset-bottom) + 150px)}
+.touch .menu{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.touch .mode span{font-size:12px}
+.touch .menu{z-index:20;background:#03050a}
+@media (orientation:portrait){.touch .status{top:calc(max(8px,env(safe-area-inset-top)) + 44px);max-width:90%}.touch .board{top:calc(max(8px,env(safe-area-inset-top)) + 84px)}.touch .feed{top:calc(max(8px,env(safe-area-inset-top)) + 84px)}}
+.mbtn.tonly{display:none}.touch .mbtn.tonly{display:inline-block}
+.thelp{display:none;color:#b9c9d3;font-size:14px;margin:0}.touch .thelp{display:block}
+.touchui{position:absolute;inset:0;touch-action:none;display:none}
+.touch .touchui.on{display:block}
+.stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid #8ff0ff55;background:#8ff0ff12;display:none;pointer-events:none}
+.stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#8ff0ff40;border:2px solid #8ff0ffaa}
+.stickhint{position:absolute;left:calc(env(safe-area-inset-left) + 28px);bottom:calc(env(safe-area-inset-bottom) + 28px);width:110px;height:110px;border-radius:50%;border:2px dashed #8ff0ff33;color:#8ff0ff66;font:600 12px 'Chakra Petch',sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.tbtns{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 18px);display:grid;grid-template-columns:repeat(2,auto);gap:12px;align-items:end;justify-items:center}
+.tb{width:64px;height:64px;border-radius:50%;border:2px solid #8ff0ff88;background:#06121acc;color:var(--cyan);font:700 13px 'Chakra Petch',sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;padding:0}
+.tb.big{width:84px;height:84px;font-size:15px;background:conic-gradient(#8ff0ff33 calc(var(--p,1)*360deg),#06121acc 0)}
+.tb.shoot{border-color:#ff6b6b;color:#ff9a9a;background:#1a0808cc}
+.tb.rep{border-color:#ffbf5a;color:#ffd08a;background:#1a1206cc}
+.tb.sm{width:52px;height:52px;font-size:12px}
+.tb[aria-pressed=true]{background:#8ff0ff33}
+.tb:active,.tb.down{transform:scale(.94);background:#8ff0ff40}
+.tb[hidden]{display:none}
 .net{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-bottom:12px;border-bottom:1px solid #1d2a35}
 .fld{display:flex;align-items:center;gap:8px;font:600 14px 'Chakra Petch',sans-serif;color:var(--dim)}
 .fld[hidden]{display:none}
@@ -89,12 +124,24 @@ h1{font:700 clamp(30px,4.5vw,44px)/1.05 'Chakra Petch',sans-serif;margin:0;text-
 <div class="wrap">
 <header><h1>Echoes 3D</h1><p class="tag">It's pitch black. Every ping sends out a wave of sound that shows you the world, and also tells everyone where you are.</p></header>
 <div class="stage" id="stage">
-  <div class="hud"><span id="mode">Third person</span><span>Echo</span><span class="meter"><i id="meter"></i></span><button class="mbtn" id="menuBtn">Menu</button></div>
+  <div class="hud"><span id="mode">Third person</span><span class="kb">Echo</span><span class="meter kb"><i id="meter"></i></span><button class="mbtn tonly" id="viewBtn">View</button><button class="mbtn" id="menuBtn">Menu</button></div>
   <div class="status" id="status"></div>
   <div class="board" id="board"></div>
   <div class="feed" id="feed"></div>
   <div class="msg" id="msg"></div>
   <div class="prompt" id="prompt"></div>
+  <div class="touchui" id="touchui">
+    <div class="stickhint">Move here</div>
+    <div class="stick" id="stick"><i id="knob"></i></div>
+    <div class="tbtns">
+      <button class="tb shoot big" id="tShoot" hidden>Shoot</button>
+      <button class="tb rep" id="tRep" hidden>Repair</button>
+      <button class="tb sm" id="tWalk" aria-pressed="false">Walk</button>
+      <button class="tb" id="tJump">Jump</button>
+      <span></span>
+      <button class="tb big" id="tEcho">Echo</button>
+    </div>
+  </div>
   <div class="cross" id="cross" hidden></div>
   <div class="dead" id="dead"></div>
   <div class="blind" id="blind" hidden><span id="blindT">Counting…</span><small>The hiders are hiding. You can't see or move yet.</small></div>
@@ -116,6 +163,7 @@ h1{font:700 clamp(30px,4.5vw,44px)/1.05 'Chakra Petch',sans-serif;margin:0;text-
       <div class="opt" id="optSpecial" hidden><span id="specialL">Seeker</span> <select id="specialSel"></select></div>
     </div>
     <p class="rules" id="rules"></p>
+    <p class="thelp">Touch controls: put your left thumb down anywhere on the left side and move it to walk (push further to run). Drag with your right thumb to look around. Tap Echo to send out a wave, and use Walk for quiet steps. Turning your phone sideways gives a wider view.</p>
     <div class="go"><button class="btn" id="startBtn">Start</button><button class="btn alt" id="resumeBtn" hidden>Resume</button></div>
     <span class="load" id="loadNote">Loading character model…</span>
   </div>
@@ -166,8 +214,9 @@ if(!window.THREE){$('loadNote').textContent='The 3D library failed to load. Try 
 else{
 const V3=THREE.Vector3,rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 const gauss=()=>{let u=0;for(let i=0;i<4;i++)u+=Math.random();return (u-2)/.58};
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setClearColor(0x000000,1);
+const TOUCH=document.documentElement.classList.contains('touch');
+const renderer=new THREE.WebGLRenderer({antialias:!TOUCH,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(TOUCH?1.5:2,window.devicePixelRatio||1));renderer.setClearColor(0x000000,1);
 stage.prepend(renderer.domElement);
 const canvas=renderer.domElement,scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,16/9,.05,200),clock=new THREE.Clock();
 const SPEED=17,NB=5,NS=3,NSLOT=NB+NS;
@@ -193,7 +242,7 @@ vec3 wave(vec4 P,vec3 Q,vec3 K,samplerCube C){
   if(Q.z<.5)return vec3(0.);
   vec3 v=vW-P.xyz;float d=length(v);float r=(uTime-P.w)*uSpeed;
   if(d>r+.6||d>Q.x||d<.001)return vec3(0.);
-  float stored=textureCube(C,v/d).r*100.;
+  vec2 e=textureCube(C,v/d).rg;float stored=(e.r+e.g/255.)*100.;
   if(d>stored+.12+d*.012)return vec3(0.);
   float fall=1.-d/Q.x;fall*=.55+.45*fall;
   float x=r-d;
@@ -208,14 +257,14 @@ void main(){vec3 c=${sum};gl_FragColor=vec4(c*uTint,1.);}`;
 const uni={uTime:{value:0},uSpeed:{value:SPEED},uP:{value:[]},uQ:{value:[]},uK:{value:[]}};
 const slots=[];
 for(let i=0;i<NSLOT;i++){
-  const rt=new THREE.WebGLCubeRenderTarget(i<NB?256:64,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+  const rt=new THREE.WebGLCubeRenderTarget(i<NB?(TOUCH?160:256):64,{type:THREE.UnsignedByteType,format:THREE.RGBAFormat,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
   slots.push({rt,cam:new THREE.CubeCamera(.05,100,rt)});
   uni.uP.value.push(new THREE.Vector4(0,0,0,-99));uni.uQ.value.push(new V3(1,0,0));uni.uK.value.push(new V3());uni['c'+i]={value:rt.texture};
 }
 const echoMaterial=(tint,skin)=>new THREE.ShaderMaterial({uniforms:Object.assign({},uni,{uTint:{value:new V3(...tint)}}),vertexShader:skin?VS_SKIN:VS,fragmentShader:FS,skinning:!!skin});
 const echoMat=echoMaterial([1,1,1],false);
 const distMat=new THREE.ShaderMaterial({uniforms:{uO:{value:new V3()}},vertexShader:VS,side:THREE.DoubleSide,
-  fragmentShader:'uniform vec3 uO;varying vec3 vW;varying vec3 vN;void main(){gl_FragColor=vec4(length(vW-uO)/100.,0.,0.,1.);}'});
+  fragmentShader:'uniform vec3 uO;varying vec3 vW;varying vec3 vN;void main(){float v=clamp(length(vW-uO)/100.,0.,.9999),h=floor(v*255.)/255.;gl_FragColor=vec4(h,(v-h)*255.,0.,1.);}'});
 const FS_HERO=`uniform vec3 uColor;varying vec3 vW;varying vec3 vN;
 void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float f=pow(1.-max(dot(n,v),0.),2.4);float top=.5+.5*n.y;
 gl_FragColor=vec4(vec3(.025,.045,.08)*(.6+.8*top)+uColor*f*1.05+vec3(.7,.9,1.)*pow(f,6.)*.5,1.);}`;
@@ -727,9 +776,11 @@ const keys={};let view=3,lockFailed=false;const camPos=new V3(2,2,10);
 function updPlayer(dt){
   const p=player;if(!p)return;p.pingCd-=dt;p.shootCd-=dt;
   if(!p.alive||p.frozen||!started){stepAgent(p,dt,null,0);if(!p.alive)p.body.root.visible=false;return}
-  const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=p.yaw;
+  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const y=p.yaw;
+  const amag=Math.hypot(TI.sx,TI.sy),stick=amag>.18;if(stick){s=TI.sx;f=-TI.sy}
   let mx=-Math.sin(y)*f+Math.cos(y)*s,mz=-Math.cos(y)*f-Math.sin(y)*s;const n=Math.hypot(mx,mz);
-  p.faceTo=null;stepAgent(p,dt,n>0?[mx/n,mz/n]:null,n>0?(keys.KeyC?p.walkSp:p.run):0);
+  const walk=keys.KeyC||TI.walk||(stick&&amag<.6);
+  p.faceTo=null;stepAgent(p,dt,n>0?[mx/n,mz/n]:null,n>0?(walk?p.walkSp:p.run):0);
 }
 function updCamera(dt){
   const p=player,fw=new V3(-Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),-Math.cos(p.yaw)*Math.cos(p.pitch)),eye=1.62*p.scale;
@@ -751,7 +802,7 @@ function playerShoot(){
 
 // ---------- audio ----------
 let AC=null,master,noiseBuf;
-function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination);
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.destination);
   const n=AC.sampleRate*.5|0;noiseBuf=AC.createBuffer(1,n,AC.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1}catch(e){AC=null}}
 function out(g,pan){if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan||0,-1,1);g.connect(p);p.connect(master)}else g.connect(master)}
 function tone(f1,f2,dur,vol,pan,delay,type){if(!AC||vol<.003)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';
@@ -899,30 +950,61 @@ document.querySelector('.menu').addEventListener('click',e=>{const b=e.target.cl
   if(k==='play'){setPlay(b.dataset.v);return}cfg[k]=k==='count'?+b.dataset.v:b.dataset.v;renderMenu();sendLobby()});
 $('specialSel').addEventListener('change',e=>{cfg.special=e.target.value;sendLobby()});
 $('nameIn').addEventListener('change',e=>{NET.name=e.target.value.trim().slice(0,14)||NET.name;try{localStorage.setItem('echoes.name',NET.name)}catch(er){}sendLobby()});
-$('joinBtn').addEventListener('click',()=>joinRoom($('codeIn').value));
+$('joinBtn').addEventListener('click',()=>{goFull();initAudio();joinRoom($('codeIn').value)});
 $('codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')joinRoom($('codeIn').value)});
 $('nameIn').addEventListener('keydown',e=>e.stopPropagation());
-$('startBtn').addEventListener('click',()=>{if(!modelLoaded||NET.role==='client')return;if(NET.role==='host'&&!(NET.peer&&NET.peer.open))return;initAudio();startGame();lock();setTimeout(()=>{if(player&&started&&!player.frozen)doPing(player)},300)});
-$('resumeBtn').addEventListener('click',()=>{$('menu').hidden=true;lock()});
+$('startBtn').addEventListener('click',()=>{goFull();if(!modelLoaded||NET.role==='client')return;if(NET.role==='host'&&!(NET.peer&&NET.peer.open))return;initAudio();startGame();lock();setTimeout(()=>{if(player&&started&&!player.frozen)doPing(player)},300)});
+$('resumeBtn').addEventListener('click',()=>{goFull();$('menu').hidden=true;lock()});
 $('menuBtn').addEventListener('click',()=>{showMenu(started&&!ended?'Paused':'Choose a mode','')});
 let modelLoaded=false;
 function modelReady(){modelLoaded=true;$('loadNote').textContent=TPL?'':'Character model unavailable, using simple figures.';startGame();started=false;showMenu('Choose a mode','')}
 
 // ---------- input ----------
 const GAME=['KeyW','KeyA','KeyS','KeyD','KeyC','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight'];
+function actJump(){if(player&&player.ground&&player.alive&&!player.frozen){player.vy=5.6;player.ground=false}}
+function actEcho(){if(player&&!player.frozen)doPing(player)}
+function actRepair(on){keys.KeyE=on;if(NET.role==='client')NET.send({t:'rep',on})}
+function actMenu(){showMenu('Paused','');try{document.exitPointerLock()}catch(er){}}
 addEventListener('keydown',e=>{
   if(e.code==='KeyM'&&!$('menu').hidden&&started){$('menu').hidden=true;return}
   if(!started||!$('menu').hidden||!player)return;
   if(GAME.includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;
-  if(e.code==='KeyE'&&NET.role==='client')NET.send({t:'rep',on:true});
-  if(e.code==='Space'&&player.ground&&player.alive&&!player.frozen){player.vy=5.6;player.ground=false}
-  if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!player.frozen)doPing(player);
+  if(e.code==='KeyE')actRepair(true);
+  if(e.code==='Space')actJump();
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight')actEcho();
   if(e.code==='KeyV')setView(view===3?1:3);
-  if(e.code==='KeyM'){showMenu('Paused','');try{document.exitPointerLock()}catch(er){}}
+  if(e.code==='KeyM')actMenu();
 });
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE'&&NET.role==='client')NET.send({t:'rep',on:false})});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(NET.role==='client')NET.send({t:'rep',on:false})});
-function lock(){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFailed=true})}catch(e){lockFailed=true}}
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;TI.sx=TI.sy=0;if(NET.role==='client')NET.send({t:'rep',on:false})});
+
+// ---------- touch controls ----------
+const TI={sx:0,sy:0,walk:false,stick:null,look:null};
+const tui=$('touchui'),stickEl=$('stick'),knob=$('knob');
+function stickReset(){TI.stick=null;TI.sx=TI.sy=0;stickEl.style.display='none';knob.style.transform=''}
+tui.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.tb'))return;e.preventDefault();initAudio();
+  try{tui.setPointerCapture(e.pointerId)}catch(er){}
+  const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(x<r.width*.45&&!TI.stick){TI.stick={id:e.pointerId,cx:e.clientX,cy:e.clientY};stickEl.style.left=x+'px';stickEl.style.top=y+'px';stickEl.style.display='block'}
+  else if(!TI.look)TI.look={id:e.pointerId,x:e.clientX,y:e.clientY};
+});
+tui.addEventListener('pointermove',e=>{
+  if(TI.stick&&e.pointerId===TI.stick.id){let dx=e.clientX-TI.stick.cx,dy=e.clientY-TI.stick.cy;const d=Math.hypot(dx,dy),R0=55;if(d>R0){dx*=R0/d;dy*=R0/d}
+    TI.sx=dx/R0;TI.sy=dy/R0;knob.style.transform=`translate(${dx}px,${dy}px)`}
+  else if(TI.look&&e.pointerId===TI.look.id){look((e.clientX-TI.look.x)*2,(e.clientY-TI.look.y)*2);TI.look.x=e.clientX;TI.look.y=e.clientY}
+});
+const tEnd=e=>{if(TI.stick&&e.pointerId===TI.stick.id)stickReset();if(TI.look&&e.pointerId===TI.look.id)TI.look=null};
+tui.addEventListener('pointerup',tEnd);tui.addEventListener('pointercancel',tEnd);
+function tbtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();b.classList.add('down');try{b.setPointerCapture(e.pointerId)}catch(er){}down()});
+  const u=e=>{b.classList.remove('down');if(up)up()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('contextmenu',e=>e.preventDefault())}
+tbtn('tEcho',actEcho);tbtn('tJump',actJump);tbtn('tShoot',()=>playerShoot());
+tbtn('tRep',()=>actRepair(true),()=>actRepair(false));
+tbtn('tWalk',()=>{TI.walk=!TI.walk;$('tWalk').setAttribute('aria-pressed',TI.walk)});
+$('viewBtn').addEventListener('click',()=>setView(view===3?1:3));
+stage.addEventListener('contextmenu',e=>{if(TOUCH)e.preventDefault()});
+function goFull(){if(!TOUCH)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){const r=f.call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(er){}}).catch(()=>{})}}catch(er){}}
+function lock(){if(TOUCH)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFailed=true})}catch(e){lockFailed=true}}
 document.addEventListener('pointerlockerror',()=>{lockFailed=true});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas)look(e.movementX||0,e.movementY||0)});
 let drag=null;
@@ -934,7 +1016,7 @@ addEventListener('pointerup',()=>{if(!drag)return;const tap=drag.m<6;drag=null;i
   if(lockFailed){if(cfg.mode==='shooter')playerShoot();else doPing(player)}else lock()});
 
 // ---------- loop ----------
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?Math.min(98,2*Math.atan(Math.tan(37*Math.PI/180)/(w/h))*180/Math.PI*.82):70;camera.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 function remoteStep(a,dt){
   a.body.root.position.set(a.x,a.y,a.z);a.body.root.rotation.y=a.face;a.body.update(dt,a);
@@ -954,7 +1036,10 @@ function sharedUI(dt){
   if(mode.exit)mode.exit.mk.position.y=1.4+Math.sin(now*2)*.08;
   $('dead').classList.toggle('on',!player.alive&&!player.escaped&&(cfg.mode==='shooter'||cfg.mode==='blind'));
   const pr=mode.prompt?mode.prompt():'';if($('prompt').innerHTML!==pr)$('prompt').innerHTML=pr;
-  const sp=pingSpec(player);$('meter').style.width=clamp(1-player.pingCd/sp.cd,0,1)*100+'%';
+  const sp=pingSpec(player),cdp=clamp(1-player.pingCd/sp.cd,0,1);$('meter').style.width=cdp*100+'%';
+  if(TOUCH){tui.classList.toggle('on',$('menu').hidden);$('tEcho').style.setProperty('--p',cdp.toFixed(2));$('tShoot').hidden=cfg.mode!=='shooter';
+    $('tRep').hidden=!(cfg.mode==='blind'&&player.role==='survivor'&&player.alive);if(!$('menu').hidden&&TI.stick)stickReset();
+    if(camera.aspect<1&&!NET.rotHint&&player.alive){NET.rotHint=true;msg('Turn your phone sideways for a wider view','#8ff0ff',3)}}
 }
 function tick(dt){
   now+=dt;uni.uTime.value=now;

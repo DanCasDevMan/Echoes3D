@@ -21,6 +21,10 @@ Every mode works solo against bots (Easy, Normal or Hard) or online with friends
 
 Online play is peer-to-peer: the host's browser runs the game and the bots, and friends connect directly to it through [PeerJS](https://peerjs.com)'s free public matchmaking server. No accounts or game servers are needed. If two players can't connect, it's usually a strict network (some office, school or mobile networks block direct connections). Try a home connection or a phone hotspot.
 
+## Phones and tablets
+
+The game works on touch screens too. It fills the screen and switches to touch controls automatically: put your left thumb down anywhere on the left side to move (push further to run), drag with your right thumb to look, and use the buttons for Echo, Jump, Shoot, Repair and Walk. Landscape gives the widest view.
+
 ## Controls
 
 | Key | Action |
