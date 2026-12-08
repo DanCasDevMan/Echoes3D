@@ -157,7 +157,8 @@ h1{font:700 clamp(30px,4.5vw,44px)/1.05 'Chakra Petch',sans-serif;margin:0;text-
     <p class="lobby" id="lobby" hidden></p>
     <div class="modes" id="modes"></div>
     <div class="opts">
-      <div class="opt" id="optDiff">Bots <div class="seg" data-k="diff"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
+      <div class="opt" id="optBots" hidden>Bots <div class="seg" data-k="bots"><button data-v="off">Players only</button><button data-v="fill">Fill empty slots</button></div></div>
+      <div class="opt" id="optDiff">Bot level <div class="seg" data-k="diff"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
       <div class="opt" id="optRole">You play <div class="seg" data-k="role" id="roleSeg"></div></div>
       <div class="opt" id="optCount"><span id="countL">Opponents</span> <div class="seg" data-k="count" id="countSeg"></div></div>
       <div class="opt" id="optSpecial" hidden><span id="specialL">Seeker</span> <select id="specialSel"></select></div>
@@ -577,7 +578,9 @@ function maybePing(a,force){if(a.pingCd<=0&&(force||now>=a.nextPing)){if(doPing(
 function spawnPoint(avoid){let best=null,bs=-1;for(let i=0;i<40;i++){const [x,z]=randomFree();let m=99;for(const b of avoid)m=Math.min(m,Math.hypot(b.x-x,b.z-z));if(m>bs){bs=m;best=[x,z]}}return best}
 
 // ---------- modes ----------
-let mode=null,cfg={mode:'free',diff:'normal',role:'',count:0},started=false,ended=false;
+let mode=null,cfg={mode:'free',diff:'normal',role:'',count:0,bots:'off'},started=false,ended=false;
+// a hosted room can be players only: no bots fill the empty slots (solo play always has bots)
+const noBots=()=>NET.role==='host'&&cfg.bots==='off';
 const feedEl=$('feed');
 function feed(t,col){const s=document.createElement('span');s.textContent=t;if(col)s.style.color=col;feedEl.prepend(s);while(feedEl.children.length>5)feedEl.lastChild.remove();setTimeout(()=>s.remove(),6000)}
 let msgT=0;function msg(t,col,dur){const m=$('msg');m.textContent=t;m.style.color=col||'';m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),(dur||2.4)*1000)}
@@ -603,7 +606,7 @@ const MODES={
  shooter:{title:'Dark shooter',blurb:'Free-for-all. One shot kills. Every echo and every gunshot gives you away.',roles:null,counts:[3,5,7],countL:'Opponents',
   rules:'First to 10 kills, or the most kills after 4 minutes. Left click shoots where your crosshair points. Bots shoot at where they last saw or heard you, so keep moving after you echo.',
   init(H){this.time=240;this.goal=10;H.forEach((h,i)=>{const s=spawnPoint(agents);spawnH(h,s[0],s[1],{team:100+i})});
-    for(let i=0;i<cfg.count;i++){const s=spawnPoint(agents);makeBot({name:NAMES[i],team:i+1,tint:[1,.55,.5],x:s[0],z:s[1]})}},
+    for(let i=0;i<(noBots()?0:cfg.count);i++){const s=spawnPoint(agents);makeBot({name:NAMES[i],team:i+1,tint:[1,.55,.5],x:s[0],z:s[1]})}},
   ping:()=>({R:30,cd:2.2,sound:35}),
   onHit(v,k){v.alive=false;hideBody(v);v.deaths++;k.kills++;v.respawnT=3;fxAll('hit',chest(v));
     feedRel(`${k.name} › ${v.name}`,k,v);tell(v,`Shot by ${k.name}`,'#ff6b6b');tell(k,'Hit','#8ff0ff',1);
@@ -633,7 +636,7 @@ const MODES={
     if(sp)spawnH(sp,sx,sz,{role:'seeker',team:0,frozen:true,tint:[1,.45,.4]});
     for(const h of H){if(h===sp)continue;spawnH(h,sx+rand(-2,2),sz+rand(-1,2),{role:'hider',team:1,tint:[.85,.95,1]});n++}
     if(!sp)makeBot({name:'Seeker',team:0,role:'seeker',tint:[1,.45,.4],x:sx,z:sz,run:5.2,frozen:true});
-    for(let i=n;i<cfg.count;i++)makeBot({name:NAMES[i],team:1,role:'hider',tint:[.85,.95,1],x:sx+rand(-2,2),z:sz+rand(-1,2)})},
+    for(let i=n;i<(noBots()?0:cfg.count);i++)makeBot({name:NAMES[i],team:1,role:'hider',tint:[.85,.95,1],x:sx+rand(-2,2),z:sz+rand(-1,2)})},
   ping:a=>a.role==='seeker'?{R:30,cd:a.human?2.2:2.8,sound:35}:{R:9,cd:5,sound:12},
   update(dt){
     this.time-=dt;
@@ -684,7 +687,7 @@ const MODES={
     if(sp)spawnH(sp,cs[0],cs[1],{role:'creature',team:0,run:5.7,walkSp:2.6,rim:[1,.35,.3],tint:[1,.32,.28]});
     for(const h of H){if(h===sp)continue;const q=ss[i%ss.length];spawnH(h,q[0],q[1],{role:'survivor',team:1,tint:[.85,.95,1]});i++}
     if(!sp)makeBot({name:'The Blind One',role:'creature',team:0,tint:[1,.32,.28],scale:1.2,run:4.6,walkSp:2.6,x:cs[0],z:cs[1]});
-    for(;i<3;i++)makeBot({name:NAMES[i],role:'survivor',team:1,tint:[.85,.95,1],x:ss[i][0],z:ss[i][1]});},
+    for(;i<(noBots()?0:3);i++)makeBot({name:NAMES[i],role:'survivor',team:1,tint:[.85,.95,1],x:ss[i][0],z:ss[i][1]});},
   cleanup(){for(const g of this.gens){scene.remove(g.m,g.mk);noDepth.delete(g.mk)}scene.remove(this.exit.mk);noDepth.delete(this.exit.mk)},
   ping:a=>a.role==='creature'?{R:34,cd:a.human?1.8:2.2,sound:30}:{R:14,cd:3,sound:22},
   update(dt){
@@ -760,8 +763,9 @@ function startGame(){
   const H=NET.role==='host'?[{peer:'self',name:NET.name},...NET.peers.map(p=>({peer:p.id,name:p.name}))]:[{peer:'self',name:'You'}];
   SPECIAL=NET.role==='host'?(cfg.special||'bot'):((cfg.role==='seeker'||cfg.role==='creature')?'self':'bot');
   if(SPECIAL!=='bot'&&!H.some(h=>h.peer===SPECIAL))SPECIAL='bot';
+  if(SPECIAL==='bot'&&noBots()&&mode.roles)SPECIAL=pick(H).peer; // players only: a random player takes the seeker / creature role
   mode.init(H);afterSpawn();
-  if(NET.role==='host'){NET.inGame=new Set(NET.peers.map(p=>p.id));NET.bcast({k:'start',cfg:{mode:cfg.mode,diff:cfg.diff},roster:agents.map(rosterOf)})}
+  if(NET.role==='host'){NET.inGame=new Set(NET.peers.map(p=>p.id));NET.bcast({k:'start',cfg:{mode:cfg.mode,diff:cfg.diff,bots:cfg.bots},roster:agents.map(rosterOf)})}
 }
 function endRound(winFn,text){
   if(ended)return;
@@ -863,7 +867,7 @@ function joinRoom(code){
     c.on('close',()=>{if(NET.conn!==c)return;const was=started;started=false;leaveNet();showMenu(was?'Disconnected':'Choose a mode','The host closed the room.');setPlay('join')});});
   p.on('error',e=>netNote(e.type==='peer-unavailable'?'No room with that code. Check it with your friend.':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Can’t reach the matchmaking server.':'Connection problem: '+e.type));
 }
-function lobbyMsg(){return {k:'lobby',players:[NET.name,...NET.peers.map(p=>p.name)],cfg:{mode:cfg.mode,diff:cfg.diff,count:cfg.count,special:cfg.special},code:NET.code,inGame:started}}
+function lobbyMsg(){return {k:'lobby',players:[NET.name,...NET.peers.map(p=>p.name)],cfg:{mode:cfg.mode,diff:cfg.diff,count:cfg.count,special:cfg.special,bots:cfg.bots},code:NET.code,inGame:started}}
 function sendLobby(){if(NET.role==='host'){NET.bcast(lobbyMsg());renderMenu()}}
 function dropPeer(id){
   NET.conns.delete(id);const pi=NET.peers.findIndex(p=>p.id===id);if(pi<0)return;const name=NET.peers[pi].name;NET.peers.splice(pi,1);NET.inGame.delete(id);
@@ -928,19 +932,21 @@ function renderMenu(){
   if(m.roles&&!m.roles.some(r=>r[0]===cfg.role))cfg.role=m.roles[0][0];if(!m.roles)cfg.role='';
   if(m.counts&&!m.counts.includes(cfg.count))cfg.count=m.counts[Math.min(1,m.counts.length-1)];
   const cm=client?(NET.hostCfg||{}).mode:cfg.mode;
-  $('optDiff').hidden=client||cm==='free';$('optRole').hidden=!m.roles||host||client;$('optCount').hidden=!m.counts||client;
+  $('optBots').hidden=!host||cm==='free';
+  $('optDiff').hidden=client||cm==='free'||noBots();$('optRole').hidden=!m.roles||host||client;$('optCount').hidden=!m.counts||client||noBots();
   if(m.roles&&!host)seg('role',m.roles);if(m.counts){seg('count',m.counts.map(c=>[c,c]));$('countL').textContent=m.countL}
   document.querySelectorAll('.seg[data-k=diff] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.diff));
+  document.querySelectorAll('.seg[data-k=bots] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.bots));
   // who plays the seeker / creature when hosting
   const sp=$('optSpecial');sp.hidden=!(host&&m.roles);
   if(host&&m.roles){$('specialL').textContent=m.roles[0][0]==='seeker'?'Seeker':'Creature';
-    const opts=[['bot','A bot'],['self',NET.name+' (you)'],...NET.peers.map(p=>[p.id,p.name])];if(!opts.some(o=>o[0]===cfg.special))cfg.special='bot';
+    const opts=[['bot',noBots()?'Random':'A bot'],['self',NET.name+' (you)'],...NET.peers.map(p=>[p.id,p.name])];if(!opts.some(o=>o[0]===cfg.special))cfg.special='bot';
     $('specialSel').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}" ${v===cfg.special?'selected':''}>${esc(l)}</option>`).join('')}
   $('rules').textContent=m.rules;
   // lobby panel
   let lob='';
-  if(host)lob=NET.peer&&NET.peer.open?`<b>Room code: <span class="code">${NET.code}</span></b> Share it with your friends. Players: ${[NET.name+' (you)',...NET.peers.map(p=>p.name)].map(esc).join(', ')}.${NET.peers.length?'':' Waiting for friends to join…'} Empty slots are filled with bots.`:'';
-  else if(client&&NET.conn&&NET.conn.open){const hc=NET.hostCfg;lob=`<b>Room ${NET.code}</b> Players: ${NET.players.map(esc).join(', ')||'…'}. ${hc?`The host picked <b>${esc(MODES[hc.mode].title)}</b>${hc.mode!=='free'?` with ${esc(hc.diff)} bots`:''}.`:''} The host starts the round.`}
+  if(host)lob=NET.peer&&NET.peer.open?`<b>Room code: <span class="code">${NET.code}</span></b> Share it with your friends. Players: ${[NET.name+' (you)',...NET.peers.map(p=>p.name)].map(esc).join(', ')}.${NET.peers.length?'':' Waiting for friends to join…'} ${cfg.mode==='free'?'':noBots()?'Players only: no bots join the round.':'Empty slots are filled with bots.'}`:'';
+  else if(client&&NET.conn&&NET.conn.open){const hc=NET.hostCfg;lob=`<b>Room ${NET.code}</b> Players: ${NET.players.map(esc).join(', ')||'…'}. ${hc?`The host picked <b>${esc(MODES[hc.mode].title)}</b>${hc.mode!=='free'?(hc.bots==='off'?', players only':` with ${esc(hc.diff)} bots`):''}.`:''} The host starts the round.`}
   $('lobby').innerHTML=lob;$('lobby').hidden=!lob;
   $('startBtn').hidden=client;$('startBtn').textContent=host?'Start for everyone':'Start';
 }
@@ -953,7 +959,9 @@ $('nameIn').addEventListener('change',e=>{NET.name=e.target.value.trim().slice(0
 $('joinBtn').addEventListener('click',()=>{goFull();initAudio();joinRoom($('codeIn').value)});
 $('codeIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')joinRoom($('codeIn').value)});
 $('nameIn').addEventListener('keydown',e=>e.stopPropagation());
-$('startBtn').addEventListener('click',()=>{goFull();if(!modelLoaded||NET.role==='client')return;if(NET.role==='host'&&!(NET.peer&&NET.peer.open))return;initAudio();startGame();lock();setTimeout(()=>{if(player&&started&&!player.frozen)doPing(player)},300)});
+$('startBtn').addEventListener('click',()=>{goFull();if(!modelLoaded||NET.role==='client')return;if(NET.role==='host'&&!(NET.peer&&NET.peer.open))return;
+  if(noBots()&&cfg.mode!=='free'&&!NET.peers.length){netNote('Players only needs at least one friend in the room. Wait for someone to join, or switch Bots to Fill empty slots.');return}
+  netNote('');initAudio();startGame();lock();setTimeout(()=>{if(player&&started&&!player.frozen)doPing(player)},300)});
 $('resumeBtn').addEventListener('click',()=>{goFull();$('menu').hidden=true;lock()});
 $('menuBtn').addEventListener('click',()=>{showMenu(started&&!ended?'Paused':'Choose a mode','')});
 let modelLoaded=false;
